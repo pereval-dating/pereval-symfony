@@ -1,5 +1,10 @@
 # Pereval Symfony
 
+[![Version](https://img.shields.io/packagist/v/pereval-dating/pereval-symfony)](https://packagist.org/packages/pereval-dating/pereval-symfony)
+[![Tests](https://github.com/pereval-dating/pereval-symfony/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/pereval-dating/pereval-symfony/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/pereval-dating/pereval-symfony/blob/main/LICENSE)
+[API documentation](https://pereval.dating/en/docs/) · [API reference](https://pereval.dating/en/docs/reference/)
+
 A standalone Symfony integration for the Pereval PHP SDK. No bundle, Flex recipe,
 automatic routes or global listeners. Use the DI shortcuts or construct just the
 objects your application needs. Supports PHP 7.4+ subject to Symfony requirements.
