@@ -1,0 +1,35 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
+        sdk: [latest]
+        include:
+          - php: '7.4'
+            sdk: minimum
+          - php: '8.5'
+            sdk: minimum
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, mbstring
+          tools: composer:v2
+          coverage: none
+      - run: composer validate --strict
+      - run: find src examples tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - if: matrix.sdk == 'minimum'
+        run: composer require pereval-dating/pereval-php:1.0.0 --no-update --no-interaction
+      - run: composer update --prefer-dist --no-interaction --no-progress
+      - run: composer dump-autoload --optimize --strict-psr
+      - run: composer test
+      - run: composer test:example
