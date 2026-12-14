@@ -133,3 +133,11 @@ For changes spanning both projects, run
 `sh tests/install-local.sh ../pereval-php` with a sibling SDK checkout.
 
 MIT licensed. See [LICENSE](LICENSE).
+
+
+## API 1.3.0
+
+The configured client uses `pereval-dating/pereval-php` 1.1 or later. Access integration
+settings, directional match capabilities, chat media and reactions through that client.
+The framework webhook controller still validates signatures over the original request body.
+See the [PHP SDK](https://github.com/pereval-dating/pereval-php) for the new methods.

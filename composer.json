@@ -5,7 +5,7 @@
     "license": "MIT",
     "require": {
         "php": "^7.4 || ^8.0",
-        "pereval-dating/pereval-php": "^1.0",
+        "pereval-dating/pereval-php": "^1.1",
         "psr/log": "^1.1 || ^2.0 || ^3.0",
         "symfony/dependency-injection": "^5.4 || ^6.4 || ^7.4 || ^8.0",
         "symfony/http-client-contracts": "^2.5 || ^3.0",
