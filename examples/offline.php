@@ -22,14 +22,14 @@ $dispatcher->addListener(WebhookEvent::class, static function (WebhookEvent $eve
 
 $container = new ContainerBuilder();
 $container->set('event_dispatcher', $dispatcher);
-$container->set('http_client', new MockHttpClient(new MockResponse('{"mode":"sandbox"}')));
+$container->set('http_client', new MockHttpClient(new MockResponse('{"mode":"sandbox","protocol_version":"2.0.0"}')));
 $container->set('logger', new NullLogger());
 (require __DIR__.'/services.php')($container);
 $container->setAlias('example.client', Client::class)->setPublic(true);
 $container->compile(true);
 
 echo $container->get('example.client')->capabilities->get()['mode'], PHP_EOL;
-$body = '{"id":"evt-1","type":"like","created_at":"2026-01-01T00:00:00Z","data":{}}';
+$body = '{"id":"evt-1","type":"ping","created_at":"2026-01-01T00:00:00Z","data":{}}';
 $signature = 'sha256='.hash_hmac('sha256', $body, $_ENV['PEREVAL_WEBHOOK_SECRET']);
 $request = Request::create('/webhooks/pereval', 'POST', [], [], [], ['HTTP_X_NETWORK_SIGNATURE' => $signature], $body);
 $response = $container->get(WebhookController::class)($request);
