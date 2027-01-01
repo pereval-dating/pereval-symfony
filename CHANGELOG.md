@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Use a separate TEST key and MCP capabilities for the readiness example. It requires a PHP SDK with `Client::forMcp()`. Existing REST services are unchanged.
+
 ## 2.0.0 — 2027-01-01
 
 - Require `pereval-dating/pereval-php:^2.5` for Partner API 2.5.0.
