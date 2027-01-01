@@ -101,12 +101,20 @@ services:
 
 ## Check integration progress with MCP
 
+The updated example requires an MCP-enabled server and a PHP SDK that
+provides `Client::forMcp()` (unreleased). It stops before sending a request
+with older SDKs. Your REST services keep their existing API key.
+
 Copy [SandboxReadiness.php](examples/SandboxReadiness.php) to
-`src/Integration/` under the default `App\` namespace. Register the example
-after the client if your application does not already autowire classes in `src/`.
+`src/Integration/`. Give this check a dedicated TEST key with `read` and
+`diagnostics` through the secret store. Register the example separately.
 
 ```php
-$container->register(\App\Integration\SandboxReadiness::class)->setAutowired(true);
+$container->register(\App\Integration\SandboxReadiness::class)
+    ->setArguments([
+        new \Symfony\Component\DependencyInjection\Reference('http_client'),
+        '%env(PEREVAL_MCP_KEY)%',
+    ]);
 ```
 
 For a standalone, in-memory `ContainerBuilder`, resolve environment
@@ -122,14 +130,13 @@ Check `delivery_errors` separately and complete the
 [platform checks](https://pereval.dating/en/docs/testing/#mcp-readiness) yourself.
 An incomplete response raises an exception. Never use this report to authorize a launch.
 
-The example checks REST capabilities, then calls `tools/list` and `tools/call`
-with the same client's `$client->mcp->call()`. It stops on a live key, an
+The example calls `tools/list`, then uses `tools/call` for `capabilities` and
+`get_readiness`. It stops on a live key, an
 unexpected protocol, a missing tool or an error. Catch `Throwable` at your
 command boundary and return a generic failure. HTTP 200 can still carry a
 JSON-RPC error or a tool result with `isError: true`.
 
-A successful capabilities request can mark `auth` and counts as API activity.
-Run this check manually. A scheduled probe could mask a stalled receiver.
+Run the check manually. A successful TEST capabilities request can mark `auth`.
 The diagnostic and readiness tools themselves do not consume events or
 advance the checklist. They count against request limits.
 
@@ -143,9 +150,12 @@ advance the checklist. They count against request limits.
   Use a separate MCP client for these two public endpoints. The SDK's
   `$client->mcp->demo('tools/list')` targets the fixed demo at `/mcp/demo`.
 - For your platform, `$client->mcp->call('tools/list')` uses `/mcp` with
-  the configured API key. Check that the tool is present before calling it.
-  Grants vary by connection. Reading feeds, likes and events through MCP
-  requires both `read` and `write` because these calls can affect network state.
+  the dedicated key for that environment. Keep the REST key out of the agent.
+  On LIVE, the default tools are `capabilities` and `list_languages`.
+  Only diagnostics, aggregate analytics and platform settings can be added.
+  Member data, actions, events and Commerce are TEST-only over MCP.
+  Check the tool list again after changing the key. If the agent previously
+  held a REST key, rotate it after migrating the application.
 
 | Task | Tools and access |
 | --- | --- |
