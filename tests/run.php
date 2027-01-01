@@ -25,7 +25,7 @@ foreach (['symfony', 'guzzle', 'custom'] as $driver) {
     $order = [];
     if ($driver === 'symfony') {
         $c->set('http_client', new MockHttpClient(static function ($method, $url) {
-            check($method === 'GET' && $url === 'https://example.org/v1/capabilities', 'Endpoint');
+            check($method === 'GET' && $url === 'https://example.org/v2/capabilities', 'Endpoint');
             return new MockResponse('{"ok":true}');
         }));
     } elseif ($driver === 'guzzle') {
@@ -88,7 +88,7 @@ $c->set(WebhookSinkInterface::class, $sink);
 PerevalServices::webhooks($c, 'demo');
 $c->compile();
 $controller = $c->get(WebhookController::class);
-$body = '{"id":"one","type":"like","created_at":"2026-01-01T00:00:00Z","data":{},"extra":1}';
+$body = '{"id":"one","type":"ping","created_at":"2026-01-01T00:00:00Z","data":{},"extra":1}';
 $sign = static fn(string $raw): string => 'sha256='.hash_hmac('sha256', $raw, 'demo');
 check($controller(post($body.' ', $sign($body)))->getStatusCode() === 401, 'Raw body');
 foreach (['{', '{}'] as $bad) {
@@ -121,3 +121,5 @@ $c->setAlias('test.plain', Client::class)->setPublic(true);
 $c->compile();
 check($c->get('test.plain')->capabilities->get() === [], 'No logger or middleware');
 echo "Custom factory and minimal client OK\n";
+
+require __DIR__.'/readiness.php';
